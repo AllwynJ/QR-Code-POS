@@ -1,0 +1,373 @@
+// Prisma schema for Restaurant QR Ordering System
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// Authentication & Users
+// ============================================
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  name            String
+  password        String
+  role            UserRole  @default(STAFF)
+  twoFactorSecret String?
+  twoFactorEnabled Boolean  @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  sessions        Session[]
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  STAFF
+  KITCHEN
+}
+
+// ============================================
+// Restaurant Configuration
+// ============================================
+
+model Restaurant {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  logo        String?
+  address     String?
+  phone       String?
+  email       String?
+  currency    String   @default("USD")
+  timezone    String   @default("UTC")
+  taxRate     Decimal  @default(0) @db.Decimal(5, 4)
+  
+  // Operating settings
+  isOpen           Boolean @default(true)
+  acceptingOrders  Boolean @default(true)
+  estimatedPrepTime Int    @default(15) // minutes
+  
+  // Stripe configuration
+  stripeAccountId  String?
+  
+  // Settings stored as JSON
+  settings    Json     @default("{}")
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  categories  Category[]
+  tables      Table[]
+  orders      Order[]
+}
+
+// ============================================
+// Menu Management
+// ============================================
+
+model Category {
+  id           String   @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  
+  name         String
+  description  String?
+  image        String?
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  
+  // Translations stored as JSON: { "es": "Bebidas", "fr": "Boissons" }
+  translations Json     @default("{}")
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  menuItems    MenuItem[]
+  
+  @@index([restaurantId])
+}
+
+model MenuItem {
+  id          String   @id @default(cuid())
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  
+  name        String
+  description String?
+  price       Decimal  @db.Decimal(10, 2)
+  image       String?
+  
+  // Availability
+  isAvailable   Boolean @default(true)
+  isFeatured    Boolean @default(false)
+  
+  // Dietary & allergen info
+  allergens     String[] @default([])
+  dietaryTags   String[] @default([]) // vegetarian, vegan, gluten-free, etc.
+  
+  // Kitchen info
+  preparationTime Int?   // minutes
+  calories        Int?
+  
+  // Ordering
+  displayOrder    Int    @default(0)
+  maxQuantity     Int?   // null = unlimited
+  
+  // Translations stored as JSON
+  translations    Json   @default("{}")
+  
+  // Modifiers/options stored as JSON
+  // e.g., [{ name: "Size", options: [{ name: "Small", priceAdjust: 0 }, { name: "Large", priceAdjust: 2.00 }] }]
+  modifiers       Json   @default("[]")
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  orderItems      OrderItem[]
+  
+  @@index([categoryId])
+}
+
+// ============================================
+// Table Management
+// ============================================
+
+model Table {
+  id           String   @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  
+  number       String   // "1", "2", "Patio-1", etc.
+  section      String   @default("Main") // "Main", "Patio", "Bar", etc.
+  capacity     Int      @default(4)
+  
+  // QR Code
+  qrCode       String?  // URL or path to QR image
+  qrToken      String   @unique @default(cuid()) // Unique token for this table's URL
+  
+  isActive     Boolean  @default(true)
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  orders       Order[]
+  
+  @@unique([restaurantId, number])
+  @@index([restaurantId])
+  @@index([qrToken])
+}
+
+// ============================================
+// Orders
+// ============================================
+
+model Order {
+  id           String      @id @default(cuid())
+  orderNumber  Int         // Sequential number for the day (resets daily)
+  restaurantId String
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id])
+  tableId      String?
+  table        Table?      @relation(fields: [tableId], references: [id])
+  
+  // Order type
+  orderType    OrderType   @default(DINE_IN)
+  
+  // Customer info (for takeaway)
+  customerName  String?
+  customerPhone String?
+  customerEmail String?
+  
+  // Order status
+  status        OrderStatus @default(PENDING)
+  
+  // Pricing
+  subtotal      Decimal     @db.Decimal(10, 2)
+  taxAmount     Decimal     @db.Decimal(10, 2)
+  tipAmount     Decimal     @default(0) @db.Decimal(10, 2)
+  total         Decimal     @db.Decimal(10, 2)
+  
+  // Payment
+  paymentStatus  PaymentStatus @default(UNPAID)
+  paymentMethod  String?
+  stripePaymentId String?
+  stripeSessionId String?
+  
+  // Timing
+  estimatedReadyAt DateTime?
+  completedAt      DateTime?
+  
+  // Notes
+  specialInstructions String?
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  items        OrderItem[]
+  statusHistory OrderStatusHistory[]
+  
+  @@index([restaurantId])
+  @@index([tableId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id         String   @id @default(cuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+  
+  quantity   Int
+  unitPrice  Decimal  @db.Decimal(10, 2)
+  totalPrice Decimal  @db.Decimal(10, 2)
+  
+  // Selected modifiers as JSON
+  selectedModifiers Json @default("[]")
+  
+  // Special instructions for this item
+  specialInstructions String?
+  
+  // Kitchen status for this specific item
+  status     OrderItemStatus @default(PENDING)
+  
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  @@index([orderId])
+  @@index([menuItemId])
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  
+  status    OrderStatus
+  note      String?
+  changedBy String?     // User ID or "system"
+  
+  createdAt DateTime    @default(now())
+  
+  @@index([orderId])
+}
+
+enum OrderType {
+  DINE_IN
+  TAKEAWAY
+}
+
+enum OrderStatus {
+  PENDING      // Just placed
+  CONFIRMED    // Payment confirmed
+  PREPARING    // Kitchen is working on it
+  READY        // Ready for pickup/serving
+  SERVED       // Delivered to table
+  COMPLETED    // Finished
+  CANCELLED    // Cancelled
+}
+
+enum OrderItemStatus {
+  PENDING
+  PREPARING
+  READY
+  SERVED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PENDING
+  PAID
+  REFUNDED
+  FAILED
+}
+
+// ============================================
+// Loyalty Program (Future)
+// ============================================
+
+model LoyaltyCard {
+  id            String   @id @default(cuid())
+  restaurantId  String
+  customerPhone String
+  customerName  String?
+  customerEmail String?
+  
+  stamps        Int      @default(0)
+  totalSpent    Decimal  @default(0) @db.Decimal(10, 2)
+  visitCount    Int      @default(0)
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  rewards       LoyaltyReward[]
+  
+  @@unique([restaurantId, customerPhone])
+}
+
+model LoyaltyReward {
+  id            String   @id @default(cuid())
+  loyaltyCardId String
+  loyaltyCard   LoyaltyCard @relation(fields: [loyaltyCardId], references: [id], onDelete: Cascade)
+  
+  rewardType    String   // "FREE_COFFEE", "10_PERCENT_OFF", etc.
+  description   String
+  
+  isRedeemed    Boolean  @default(false)
+  redeemedAt    DateTime?
+  expiresAt     DateTime?
+  
+  createdAt     DateTime @default(now())
+  
+  @@index([loyaltyCardId])
+}
+
+// ============================================
+// Printer Configuration
+// ============================================
+
+model Printer {
+  id           String   @id @default(cuid())
+  restaurantId String
+  
+  name         String   // "Kitchen Printer", "Bar Printer"
+  type         PrinterType @default(NETWORK)
+  
+  // Network printer settings
+  ipAddress    String?
+  port         Int      @default(9100)
+  
+  // USB printer settings
+  vendorId     String?
+  productId    String?
+  
+  isActive     Boolean  @default(true)
+  
+  // Which categories print to this printer
+  categoryIds  String[] @default([])
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+enum PrinterType {
+  NETWORK
+  USB
+  BLUETOOTH
+}

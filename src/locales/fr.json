@@ -1,0 +1,108 @@
+{
+  "common": {
+    "loading": "Chargement...",
+    "error": "Une erreur s'est produite",
+    "retry": "Réessayer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "add": "Ajouter",
+    "close": "Fermer",
+    "back": "Retour",
+    "next": "Suivant",
+    "search": "Rechercher",
+    "noResults": "Aucun résultat trouvé"
+  },
+  "menu": {
+    "title": "Menu",
+    "searchPlaceholder": "Rechercher dans le menu...",
+    "categories": "Catégories",
+    "featured": "En vedette",
+    "soldOut": "Épuisé",
+    "vegetarian": "Végétarien",
+    "vegan": "Végétalien",
+    "glutenFree": "Sans Gluten",
+    "containsAllergens": "Contient des allergènes",
+    "allergens": "Allergènes",
+    "calories": "calories",
+    "prepTime": "{minutes} min de préparation"
+  },
+  "cart": {
+    "title": "Votre Commande",
+    "empty": "Votre panier est vide",
+    "addToCart": "Ajouter au Panier",
+    "viewCart": "Voir le Panier",
+    "items": "{count} articles",
+    "subtotal": "Sous-total",
+    "tax": "Taxes",
+    "total": "Total",
+    "specialInstructions": "Instructions Spéciales",
+    "specialInstructionsPlaceholder": "Des demandes spéciales pour votre commande...",
+    "itemInstructions": "Ex., sans oignons, sauce supplémentaire, allergies...",
+    "clearCart": "Vider le Panier",
+    "proceedToCheckout": "Passer à la Caisse"
+  },
+  "checkout": {
+    "title": "Paiement",
+    "orderType": "Type de Commande",
+    "dineIn": "Sur Place",
+    "takeaway": "À Emporter",
+    "table": "Table {number}",
+    "yourDetails": "Vos Coordonnées",
+    "name": "Nom",
+    "namePlaceholder": "Entrez votre nom",
+    "phone": "Téléphone",
+    "phonePlaceholder": "Entrez votre numéro de téléphone",
+    "email": "Email (optionnel)",
+    "emailPlaceholder": "Entrez votre email",
+    "orderSummary": "Récapitulatif de la Commande",
+    "totalToPay": "Total à Payer",
+    "payWithCard": "Payer par Carte",
+    "processing": "Traitement en cours...",
+    "securePayment": "Paiement sécurisé par Stripe",
+    "required": "Obligatoire"
+  },
+  "order": {
+    "title": "Commande #{number}",
+    "status": {
+      "pending": "En attente",
+      "confirmed": "Confirmée",
+      "preparing": "En préparation",
+      "ready": "Prête",
+      "served": "Servie",
+      "completed": "Terminée",
+      "cancelled": "Annulée"
+    },
+    "statusDescription": {
+      "pending": "En attente de confirmation de paiement",
+      "confirmed": "Votre commande a été reçue",
+      "preparing": "La cuisine prépare votre commande",
+      "ready": "Votre commande est prête !",
+      "served": "Bon appétit !",
+      "completed": "Merci pour votre commande !",
+      "cancelled": "Cette commande a été annulée"
+    },
+    "estimatedReady": "Prête vers : {time}",
+    "pickupAtCounter": "Veuillez récupérer votre commande au comptoir",
+    "willBeServed": "Votre commande sera servie à la Table {table}",
+    "orderDetails": "Détails de la Commande",
+    "orderTimeline": "Historique de la Commande",
+    "paymentConfirmed": "Paiement confirmé",
+    "refresh": "Actualiser"
+  },
+  "modifiers": {
+    "required": "Obligatoire",
+    "selectUpTo": "Sélectionnez jusqu'à {count}",
+    "pleaseSelectRequired": "Veuillez sélectionner toutes les options obligatoires"
+  },
+  "restaurant": {
+    "closed": "Nous n'acceptons pas de commandes pour le moment. Veuillez réessayer plus tard.",
+    "table": "Table {number}",
+    "section": "{section}"
+  },
+  "language": {
+    "select": "Langue",
+    "current": "Français"
+  }
+}

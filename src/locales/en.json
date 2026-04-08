@@ -1,0 +1,108 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "search": "Search",
+    "noResults": "No results found"
+  },
+  "menu": {
+    "title": "Menu",
+    "searchPlaceholder": "Search menu...",
+    "categories": "Categories",
+    "featured": "Featured",
+    "soldOut": "Sold Out",
+    "vegetarian": "Vegetarian",
+    "vegan": "Vegan",
+    "glutenFree": "Gluten-Free",
+    "containsAllergens": "Contains allergens",
+    "allergens": "Allergens",
+    "calories": "calories",
+    "prepTime": "{minutes} min prep"
+  },
+  "cart": {
+    "title": "Your Order",
+    "empty": "Your cart is empty",
+    "addToCart": "Add to Cart",
+    "viewCart": "View Cart",
+    "items": "{count} items",
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "total": "Total",
+    "specialInstructions": "Special Instructions",
+    "specialInstructionsPlaceholder": "Any special requests for your order...",
+    "itemInstructions": "E.g., no onions, extra sauce, allergies...",
+    "clearCart": "Clear Cart",
+    "proceedToCheckout": "Proceed to Checkout"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "orderType": "Order Type",
+    "dineIn": "Dine In",
+    "takeaway": "Takeaway",
+    "table": "Table {number}",
+    "yourDetails": "Your Details",
+    "name": "Name",
+    "namePlaceholder": "Enter your name",
+    "phone": "Phone",
+    "phonePlaceholder": "Enter your phone number",
+    "email": "Email (optional)",
+    "emailPlaceholder": "Enter your email",
+    "orderSummary": "Order Summary",
+    "totalToPay": "Total to Pay",
+    "payWithCard": "Pay with Card",
+    "processing": "Processing...",
+    "securePayment": "Secure payment powered by Stripe",
+    "required": "Required"
+  },
+  "order": {
+    "title": "Order #{number}",
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "preparing": "Preparing",
+      "ready": "Ready",
+      "served": "Served",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "statusDescription": {
+      "pending": "Waiting for payment confirmation",
+      "confirmed": "Your order has been received",
+      "preparing": "The kitchen is preparing your order",
+      "ready": "Your order is ready!",
+      "served": "Enjoy your meal!",
+      "completed": "Thank you for your order!",
+      "cancelled": "This order has been cancelled"
+    },
+    "estimatedReady": "Estimated ready at: {time}",
+    "pickupAtCounter": "Please pick up your order at the counter",
+    "willBeServed": "Your order will be served to Table {table}",
+    "orderDetails": "Order Details",
+    "orderTimeline": "Order Timeline",
+    "paymentConfirmed": "Payment confirmed",
+    "refresh": "Refresh"
+  },
+  "modifiers": {
+    "required": "Required",
+    "selectUpTo": "Select up to {count}",
+    "pleaseSelectRequired": "Please select all required options"
+  },
+  "restaurant": {
+    "closed": "We're currently not accepting orders. Please check back later.",
+    "table": "Table {number}",
+    "section": "{section}"
+  },
+  "language": {
+    "select": "Language",
+    "current": "English"
+  }
+}
